@@ -68,7 +68,7 @@ function moveVector(){let x=(keys.right?1:0)-(keys.left?1:0),y=(keys.down?1:0)-(
 function shoot(){if(fireCooldown>0)return;fireCooldown=.22;const dx=boss.x-player.x,dy=boss.y-player.y,len=Math.hypot(dx,dy)||1;shots.push({x:player.x,y:player.y-12,vx:dx/len*470,vy:dy/len*470,r:4,life:1.5});habits.fire+=.12;}
 function adaptBrain(dt){
  const total=habits.up+habits.down+habits.left+habits.right;
- if(total>.12){let k=Object.keys(habits).filter(k=>k!=='fire').sort((a,b)=>habits[b]-habits[a])[0];dominant=k;const share=habits[k]/total;adapt=Math.max(0,Math.min(.95,(share-.25)*1.7));}
+ if(total>.12){const previous=adapt;let k=Object.keys(habits).filter(k=>k!=='fire').sort((a,b)=>habits[b]-habits[a])[0];dominant=k;const share=habits[k]/total;adapt=Math.max(0,Math.min(.95,(share-.25)*1.7));if(adapt>.18&&previous<=.18)say('PATTERN DETECTED // '+k.toUpperCase());}
  for(const k in habits)habits[k]*=Math.pow(.9995,dt*60);
 }
 function bossAttack(dt){
@@ -136,11 +136,11 @@ function loop(now){if(!active)return;const dt=Math.min(.033,(now-last)/1000||0);
 function start(){cancelAnimationFrame(raf);clearInputs();resize();reset();overlay.style.display='none';active=true;last=performance.now();say('SURVIVE. AND STOP BEING PREDICTABLE.');raf=requestAnimationFrame(loop);}
 function endGame(){active=false;over=true;draw();overlay.style.display='flex';overlay.innerHTML='<div class="panel"><div class="kicker">SESSION TERMINATED</div><h1>IT KNOWS<br><span>YOU.</span></h1><p>Final score: <b>'+score+'</b> · Wave reached: <b>'+wave+'</b><br>The hunter adapted to your habits. Change your pattern and try again.</p><div class="actions"><button id="again">RUN IT BACK</button></div></div>';$('again').addEventListener('click',start);}
 $('start').addEventListener('click',start);
-window.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'fire'};const k=map[e.key]||map[e.key.toLowerCase()];if(k){keys[k]=true;if(k==='fire'&&active)shoot();e.preventDefault();}});
+window.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'fire'};const k=map[e.key]||map[e.key.toLowerCase()];if(k){if(!keys[k]&&k!=='fire')habits[k]+=.06;keys[k]=true;if(k==='fire'&&active)shoot();e.preventDefault();}});
 window.addEventListener('keyup',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'fire'};const k=map[e.key]||map[e.key.toLowerCase()];if(k)keys[k]=false;});
 function bindHold(button,key){
  let pointer=null;
- button.addEventListener('pointerdown',e=>{e.preventDefault();pointer=e.pointerId;keys[key]=true;if(key==='fire'&&active)shoot();try{button.setPointerCapture(pointer)}catch(_){}});
+ button.addEventListener('pointerdown',e=>{e.preventDefault();pointer=e.pointerId;if(!keys[key]&&key!=='fire')habits[key]+=.06;keys[key]=true;if(key==='fire'&&active)shoot();try{button.setPointerCapture(pointer)}catch(_){}});
  const release=e=>{if(pointer===null||e.pointerId===pointer){keys[key]=false;pointer=null;}};
  button.addEventListener('pointerup',release);
  button.addEventListener('pointercancel',release);

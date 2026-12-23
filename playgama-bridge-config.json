@@ -15,6 +15,9 @@
       "placements": [
         {
           "id": "start_bonus"
+        },
+        {
+          "id": "continue_run"
         }
       ]
     }

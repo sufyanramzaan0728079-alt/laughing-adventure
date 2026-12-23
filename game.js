@@ -20,7 +20,7 @@ function saveProgress(){try{window.bridge.storage.set(['habit_exe_best','habit_e
 function updateHud(){const best=$('best');if(best)best.textContent=String(bestScore).padStart(4,'0');$('hp').textContent=Math.max(0,Math.ceil(player?.hp||0));$('wave').textContent=String(wave).padStart(2,'0');$('score').textContent=String(score).padStart(4,'0');$('adapt').textContent=Math.round(adapt*100)+'%';$('bossHp').textContent=Math.max(0,Math.ceil((boss?.hp||0)/(boss?.max||100)*100))+'%';}
 function burst(x,y,color,n=8){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=35+Math.random()*150;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.35+Math.random()*.45,color});}}
 function moveVector(){let x=(keys.right?1:0)-(keys.left?1:0),y=(keys.down?1:0)-(keys.up?1:0);if(x&&y){x*=.707;y*=.707}return{x,y};}
-function shoot(){if(fireCooldown>0)return;fireCooldown=.22;tone(420,.045,'square',.018);const dx=boss.x-player.x,dy=boss.y-player.y,len=Math.hypot(dx,dy)||1;shots.push({x:player.x,y:player.y-12,vx:dx/len*470,vy:dy/len*470,r:4,life:1.5});habits.fire+=.12;}
+function shoot(){if(fireCooldown>0)return;fireCooldown=.14;tone(420,.045,'square',.018);const dx=boss.x-player.x,dy=boss.y-player.y,len=Math.hypot(dx,dy)||1;shots.push({x:player.x,y:player.y-12,vx:dx/len*760,vy:dy/len*760,r:5.5,life:1.5});habits.fire+=.12;}
 function adaptBrain(dt){
  const total=habits.up+habits.down+habits.left+habits.right;
  if(total>.12){const previous=adapt;let k=Object.keys(habits).filter(k=>k!=='fire').sort((a,b)=>habits[b]-habits[a])[0];dominant=k;const share=habits[k]/total;adapt=Math.max(0,Math.min(.95,(share-.25)*1.7));if(adapt>.18&&previous<=.18)say('PATTERN DETECTED // '+k.toUpperCase());}
@@ -62,7 +62,7 @@ function update(dt){
  if(Math.floor(tick)!==Math.floor(tick-dt))score+=1;
  if(keys.fire)shoot();adaptBrain(dt);bossAttack(dt);
  if(player.inv>0)player.inv-=dt;
- for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(s.life<=0||s.x<0||s.x>W||s.y<0||s.y>H){shots.splice(i,1);continue;}if(Math.hypot(s.x-boss.x,s.y-boss.y)<s.r+boss.r){boss.hp-=12;score+=10;tone(185,.035,'triangle',.012);burst(s.x,s.y,'#67e8f9',5);shots.splice(i,1);if(boss.hp<=0){const cleared=wave;wave++;boss.max=100+wave*22;boss.hp=boss.max;boss.r=Math.min(32,22+wave);boss.attack=Math.max(1.05,2.35-wave*.075);enemyShots=[];score+=250+cleared*75;tone(520,.16,'sine',.04);player.hp=Math.min(100,player.hp+18);player.inv=Math.max(player.inv,.9);say('WAVE '+cleared+' CLEARED // HUNTER EVOLVED');burst(boss.x,boss.y,'#a78bfa',32);}}}
+ for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(s.life<=0||s.x<0||s.x>W||s.y<0||s.y>H){shots.splice(i,1);continue;}if(Math.hypot(s.x-boss.x,s.y-boss.y)<s.r+boss.r+9){boss.hp-=25;score+=10;tone(185,.035,'triangle',.012);burst(s.x,s.y,'#67e8f9',5);shots.splice(i,1);if(boss.hp<=0){const cleared=wave;wave++;boss.max=100+wave*22;boss.hp=boss.max;boss.r=Math.min(32,22+wave);boss.attack=Math.max(1.05,2.35-wave*.075);enemyShots=[];score+=250+cleared*75;tone(520,.16,'sine',.04);player.hp=Math.min(100,player.hp+18);player.inv=Math.max(player.inv,.9);say('WAVE '+cleared+' CLEARED // WAVE '+wave+' // HUNTER EVOLVED');burst(boss.x,boss.y,'#a78bfa',32);}}}
  for(let i=enemyShots.length-1;i>=0;i--){let s=enemyShots[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(s.life<=0||s.x< -20||s.x>W+20||s.y< -20||s.y>H+20){enemyShots.splice(i,1);continue;}if(Math.hypot(s.x-player.x,s.y-player.y)<s.r+player.r&&player.inv<=0){player.hp-=5;tone(95,.18,'sawtooth',.045);player.inv=1.25;burst(player.x,player.y,'#fb7185',12);enemyShots.splice(i,1);say('HIT // CHANGE YOUR RHYTHM');if(player.hp<=0){endGame();return;}}}
  for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1);}
  updateHud();
@@ -106,16 +106,16 @@ function setupRewardedAds(){
  button.hidden=false;
  button.addEventListener('click',()=>{
   if(rewardedRequestPending||rewardedBonusReady)return;
-  rewardedRequestPending=true;button.disabled=true;button.textContent='LOADING AD...';
+  rewardedRequestPending=true;button.disabled=true;button.textContent='AD · LOADING...';
   try{ads.showRewarded('start_bonus');}
-  catch(_){rewardedRequestPending=false;button.disabled=false;button.textContent='WATCH AD: +250 BONUS';say('AD UNAVAILABLE // NO BONUS GRANTED');}
+  catch(_){rewardedRequestPending=false;button.disabled=false;button.textContent='AD · WATCH: +250 BONUS';say('AD UNAVAILABLE // NO BONUS GRANTED');}
  });
  try{
   ads.on(window.bridge.EVENT_NAME.REWARDED_STATE_CHANGED,state=>{
    if(state==='rewarded'&&rewardedRequestPending){
-    rewardedRequestPending=false;rewardedBonusReady=true;button.disabled=true;button.textContent='BONUS READY';say('REWARDED AD COMPLETE // +250 BONUS READY');
+    rewardedRequestPending=false;rewardedBonusReady=true;button.disabled=true;button.textContent='AD · BONUS READY';say('REWARDED AD COMPLETE // +250 BONUS READY');
    }else if(state==='failed'&&rewardedRequestPending){
-    rewardedRequestPending=false;button.disabled=false;button.textContent='WATCH AD: +250 BONUS';say('AD FAILED // NO BONUS GRANTED');
+    rewardedRequestPending=false;button.disabled=false;button.textContent='AD · WATCH: +250 BONUS';say('AD FAILED // NO BONUS GRANTED');
    }else if(state==='closed'&&rewardedRequestPending){
     setTimeout(()=>{if(rewardedRequestPending){rewardedRequestPending=false;button.disabled=false;button.textContent='WATCH AD: +250 BONUS';}},2500);
    }

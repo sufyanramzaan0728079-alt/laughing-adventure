@@ -8,6 +8,7 @@ let player,boss,shots=[],enemyShots=[],particles=[],score=0,wave=1,tick=0,spawn=
 const keys={up:false,down:false,left:false,right:false,fire:false};
 const habits={up:0,down:0,left:0,right:0,fire:0};
 let dominant='none',adapt=0,trail=[],messageTimer=0,bestScore=0,soundEnabled=true,audioCtx=null,platformAudioEnabled=window.HABIT_AUDIO_ENABLED!==false,hostPaused=false;
+let rewardedBonusReady=false,rewardedRequestPending=false;
 const savedProgress=window.HABIT_SAVE||{};bestScore=Number(savedProgress.bestScore)||0;soundEnabled=savedProgress.soundEnabled!==false;
 
 function tone(freq,duration=.07,wave='sine',volume=.025){if(!soundEnabled||!platformAudioEnabled)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=wave;o.frequency.setValueAtTime(freq,audioCtx.currentTime);g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration);}catch(_){}}
@@ -97,7 +98,32 @@ function loop(now){if(!active||paused||hostPaused)return;const dt=Math.min(.033,
 function showMenuPanel(title,body){const p=$('menuSubpanel');p.hidden=false;p.innerHTML='<h2>'+title+'</h2><p>'+body+'</p><button class="secondary" id="closePanel">BACK</button>';$('closePanel').addEventListener('click',()=>p.hidden=true);}
 $('how').addEventListener('click',()=>showMenuPanel('SURVIVE THE HUNTER','Move with WASD / arrow keys or the touch pad. Fire with Space or FIRE. Repeating one direction teaches the monster your escape habit. Change direction or deliberately bait its prediction to survive.'));
 $('settings').addEventListener('click',()=>{showMenuPanel('FIELD SETTINGS','Sound effects: '+(soundEnabled?'ON':'OFF')+'. Use the touch pad and FIRE button on mobile, or WASD / arrow keys and Space on keyboard.');const p=$('menuSubpanel'),toggle=document.createElement('button');toggle.className='secondary';toggle.textContent=soundEnabled?'MUTE SOUND':'ENABLE SOUND';toggle.addEventListener('click',()=>{soundEnabled=!soundEnabled;toggle.textContent=soundEnabled?'MUTE SOUND':'ENABLE SOUND';p.querySelector('p').textContent='Sound effects: '+(soundEnabled?'ON':'OFF')+'. Use the touch pad and FIRE button on mobile, or WASD / arrow keys and Space on keyboard.';saveProgress();if(soundEnabled)tone(440,.1,'sine',.03);});p.insertBefore(toggle,p.querySelector('button'));});
-function start(){ const sub=$('menuSubpanel');if(sub)sub.hidden=true;tone(330,.09,'sine',.03);try{window.bridge.platform.sendMessage('level_started');}catch(_){}cancelAnimationFrame(raf);clearInputs();resize();reset();paused=false;$('pause').style.display='inline-block';$('pause').textContent='PAUSE';$('mute').style.display='inline-block';syncMuteButton();overlay.style.display='none';active=true;last=performance.now();say('SURVIVE. AND STOP BEING PREDICTABLE.');raf=requestAnimationFrame(loop);}
+
+function setupRewardedAds(){
+ const button=$('rewardAd');
+ const ads=window.bridge&&window.bridge.advertisement;
+ if(!button||!ads||ads.isRewardedSupported!==true||typeof ads.showRewarded!=='function'){if(button)button.hidden=true;return;}
+ button.hidden=false;
+ button.addEventListener('click',()=>{
+  if(rewardedRequestPending||rewardedBonusReady)return;
+  rewardedRequestPending=true;button.disabled=true;button.textContent='LOADING AD...';
+  try{ads.showRewarded('start_bonus');}
+  catch(_){rewardedRequestPending=false;button.disabled=false;button.textContent='WATCH AD: +250 BONUS';say('AD UNAVAILABLE // NO BONUS GRANTED');}
+ });
+ try{
+  ads.on(window.bridge.EVENT_NAME.REWARDED_STATE_CHANGED,state=>{
+   if(state==='rewarded'&&rewardedRequestPending){
+    rewardedRequestPending=false;rewardedBonusReady=true;button.disabled=true;button.textContent='BONUS READY';say('REWARDED AD COMPLETE // +250 BONUS READY');
+   }else if(state==='failed'&&rewardedRequestPending){
+    rewardedRequestPending=false;button.disabled=false;button.textContent='WATCH AD: +250 BONUS';say('AD FAILED // NO BONUS GRANTED');
+   }else if(state==='closed'&&rewardedRequestPending){
+    setTimeout(()=>{if(rewardedRequestPending){rewardedRequestPending=false;button.disabled=false;button.textContent='WATCH AD: +250 BONUS';}},2500);
+   }
+  });
+ }catch(_){button.hidden=true;}
+}
+
+function start(){ const sub=$('menuSubpanel');if(sub)sub.hidden=true;tone(330,.09,'sine',.03);try{window.bridge.platform.sendMessage('level_started');}catch(_){}cancelAnimationFrame(raf);clearInputs();resize();reset();if(rewardedBonusReady){score+=250;rewardedBonusReady=false;}updateHud();paused=false;$('pause').style.display='inline-block';$('pause').textContent='PAUSE';$('mute').style.display='inline-block';syncMuteButton();overlay.style.display='none';active=true;last=performance.now();say('SURVIVE. AND STOP BEING PREDICTABLE.');raf=requestAnimationFrame(loop);}
 function endGame(){active=false;paused=false;tone(78,.42,'sawtooth',.05);$('pause').style.display='none';$('mute').style.display='none';over=true;bestScore=Math.max(bestScore,score);saveProgress();try{window.bridge.platform.sendMessage('level_failed');if(window.bridge.advertisement.isInterstitialSupported)Promise.resolve(window.bridge.advertisement.showInterstitial('game_over')).catch(()=>{});}catch(_){}draw();overlay.style.display='flex';overlay.innerHTML='<div class="panel"><div class="kicker">SESSION TERMINATED</div><h1>IT KNOWS<br><span>YOU.</span></h1><p>Final score: <b>'+score+'</b> · Personal best: <b>'+bestScore+'</b> · Wave reached: <b>'+wave+'</b><br>The hunter adapted to your habits. Change your pattern and try again.</p><div class="actions"><button id="again">RUN IT BACK</button></div></div>';$('again').addEventListener('click',start);}
 $('start').addEventListener('click',start);
 function togglePause(){if(!active)return;paused=!paused;clearInputs();if(paused){cancelAnimationFrame(raf);$('pause').textContent='RESUME';say('PAUSED // TAKE A BREATH');draw();}else{$('pause').textContent='PAUSE';if(!hostPaused){last=performance.now();raf=requestAnimationFrame(loop);}}}
@@ -124,7 +150,7 @@ document.addEventListener('visibilitychange',()=>{
  else {if(soundEnabled&&platformAudioEnabled&&audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});if(active&&!paused&&!hostPaused){last=performance.now();raf=requestAnimationFrame(loop);}}
 });
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-draw();updateHud();
+draw();updateHud();setupRewardedAds();
 try{window.bridge.platform.on(window.bridge.EVENT_NAME.PAUSE_STATE_CHANGED,isPaused=>{hostPaused=!!isPaused;clearInputs();if(hostPaused){cancelAnimationFrame(raf);if(active&&!paused)draw();}else if(active&&!paused){last=performance.now();raf=requestAnimationFrame(loop);}});window.bridge.platform.on(window.bridge.EVENT_NAME.AUDIO_STATE_CHANGED,isEnabled=>{platformAudioEnabled=!!isEnabled;if(audioCtx){if(platformAudioEnabled&&audioCtx.state==='suspended')audioCtx.resume();if(!platformAudioEnabled&&audioCtx.state==='running')audioCtx.suspend();}});}catch(_){}
 requestAnimationFrame(()=>{document.getElementById('app').style.visibility='visible';requestAnimationFrame(()=>{try{window.bridge.setGameLoadingProgress(100);window.bridge.platform.sendMessage('game_ready');}catch(_){}});});
 })();

@@ -161,6 +161,6 @@ document.addEventListener('visibilitychange',()=>{
  else if(active&&!paused){last=performance.now();raf=requestAnimationFrame(loop);}
 });
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-draw();
+draw();updateHud();
 })();
 </script></body></html>

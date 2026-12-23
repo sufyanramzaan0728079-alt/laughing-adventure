@@ -8,7 +8,9 @@ HABIT.exe is an offline-first, single-player survival arcade prototype. The hunt
 - Responsive canvas arena for mobile and desktop.
 - Keyboard controls (WASD / arrow keys) and on-screen touch controls.
 - Adaptive hunter that tracks repeated movement and changes its attack pattern.
-- Waves, health, score, hit feedback and restart loop.
+- Waves, health, score, hit feedback, readable boss wind-up telegraphs and restart loop.
+- Pointer-captured mobile controls, focus-safe input clearing and pause/resume when the browser tab is hidden.
+- Installable app manifest with a custom icon.
 - No runtime libraries or external assets.
 - Service worker caches the game shell for repeat offline play after the first successful load.
 

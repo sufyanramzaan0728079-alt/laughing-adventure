@@ -1,0 +1,11 @@
+{
+  "name": "HABIT.exe",
+  "short_name": "HABIT.exe",
+  "description": "It learns how you play. Survive the adaptive hunter.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080b16",
+  "theme_color": "#080b16",
+  "orientation": "any",
+  "icons": []
+}

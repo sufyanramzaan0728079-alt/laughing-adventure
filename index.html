@@ -75,15 +75,23 @@ function bossAttack(dt){
  if(boss.attack<=0){const dx=player.x-boss.x,dy=player.y-boss.y,len=Math.hypot(dx,dy)||1;
    const speed=95+wave*4;
    if(adapt>.18&&dominant!=='none'){
+    // Predict the escape lane the player keeps choosing, then cover it with a three-shot spread.
     let tx=player.x,ty=player.y;
-    if(dominant==='left')tx-=90;if(dominant==='right')tx+=90;if(dominant==='up')ty-=90;if(dominant==='down')ty+=90;
-    const a=Math.atan2(ty-boss.y,tx-boss.x);
-    for(let i=-1;i<=1;i++){let q=a+i*.19;enemyShots.push({x:boss.x,y:boss.y,vx:Math.cos(q)*speed,vy:Math.sin(q)*speed,r:6,life:4});}
-    say('HUNTER COUNTERED YOUR '+dominant.toUpperCase()+' HABIT');
+    const lead=105+Math.min(55,wave*7);
+    if(dominant==='left')tx-=lead;if(dominant==='right')tx+=lead;if(dominant==='up')ty-=lead;if(dominant==='down')ty+=lead;
+    const a=Math.atan2(ty-boss.y,tx-boss.x),spread=.16+adapt*.10;
+    const counterSpeed=speed*(1+adapt*.16);
+    for(let i=-1;i<=1;i++){let q=a+i*spread;enemyShots.push({x:boss.x,y:boss.y,vx:Math.cos(q)*counterSpeed,vy:Math.sin(q)*counterSpeed,r:6,life:4});}
+    say('HUNTER LEARNED: '+dominant.toUpperCase()+' // ESCAPE LANE DENIED');
+   }else if(wave>=3){
+    // Later waves add a readable fan even before the hunter has learned a strong habit.
+    const a=Math.atan2(dy,dx),spread=.24;
+    for(let i=-1;i<=1;i++){let q=a+i*spread;enemyShots.push({x:boss.x,y:boss.y,vx:Math.cos(q)*speed,vy:Math.sin(q)*speed,r:6,life:4});}
+    say('HUNTER PATTERN SHIFT // BREAK YOUR RHYTHM');
    }else{
     enemyShots.push({x:boss.x,y:boss.y,vx:dx/len*speed,vy:dy/len*speed,r:6,life:4});
    }
-   boss.attack=Math.max(1.2,2.4-wave*.05);
+   boss.attack=Math.max(1.05,2.35-wave*.075);
  }
  // The boss slowly drifts to keep the arena alive, but does not instantly track the player.
  const targetX=player.x+(dominant==='left'?90:dominant==='right'?-90:0);
@@ -94,9 +102,11 @@ function update(dt){
  tick+=dt;fireCooldown-=dt;if(messageTimer>0)messageTimer-=dt;else $('message').textContent='The hunter is watching your movement.';
  const v=moveVector();player.x=Math.max(16,Math.min(W-16,player.x+v.x*player.speed*dt));player.y=Math.max(16,Math.min(H-16,player.y+v.y*player.speed*dt));
  if(v.x<0)habits.left+=dt;if(v.x>0)habits.right+=dt;if(v.y<0)habits.up+=dt;if(v.y>0)habits.down+=dt;
+ // Reward staying alive, but keep the main score tied to accurate hits and cleared waves.
+ if(Math.floor(tick)!==Math.floor(tick-dt))score+=1;
  if(keys.fire)shoot();adaptBrain(dt);bossAttack(dt);
  if(player.inv>0)player.inv-=dt;
- for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(s.life<=0||s.x<0||s.x>W||s.y<0||s.y>H){shots.splice(i,1);continue;}if(Math.hypot(s.x-boss.x,s.y-boss.y)<s.r+boss.r){boss.hp-=12;score+=10;burst(s.x,s.y,'#67e8f9',5);shots.splice(i,1);if(boss.hp<=0){wave++;boss.max=100+wave*22;boss.hp=boss.max;boss.r=Math.min(32,22+wave);boss.attack=Math.max(1.2,2.4-wave*.05);enemyShots=[];score+=250;player.hp=Math.min(100,player.hp+15);say('HUNTER DESTROYED // WAVE '+wave);burst(boss.x,boss.y,'#a78bfa',32);}}}
+ for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(s.life<=0||s.x<0||s.x>W||s.y<0||s.y>H){shots.splice(i,1);continue;}if(Math.hypot(s.x-boss.x,s.y-boss.y)<s.r+boss.r){boss.hp-=12;score+=10;burst(s.x,s.y,'#67e8f9',5);shots.splice(i,1);if(boss.hp<=0){const cleared=wave;wave++;boss.max=100+wave*22;boss.hp=boss.max;boss.r=Math.min(32,22+wave);boss.attack=Math.max(1.05,2.35-wave*.075);enemyShots=[];score+=250+cleared*75;player.hp=Math.min(100,player.hp+18);player.inv=Math.max(player.inv,.9);say('WAVE '+cleared+' CLEARED // HUNTER EVOLVED');burst(boss.x,boss.y,'#a78bfa',32);}}}
  for(let i=enemyShots.length-1;i>=0;i--){let s=enemyShots[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(s.life<=0||s.x< -20||s.x>W+20||s.y< -20||s.y>H+20){enemyShots.splice(i,1);continue;}if(Math.hypot(s.x-player.x,s.y-player.y)<s.r+player.r&&player.inv<=0){player.hp-=5;player.inv=1.25;burst(player.x,player.y,'#fb7185',12);enemyShots.splice(i,1);say('HIT // CHANGE YOUR RHYTHM');if(player.hp<=0){endGame();return;}}}
  for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1);}
  updateHud();

@@ -11,6 +11,7 @@
 body{background:radial-gradient(ellipse at 50% 0%,#17223b 0,#080b16 60%)}
 #app{height:100%;display:flex;flex-direction:column;max-width:1100px;margin:auto;padding:12px;gap:10px}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+#pause{display:none;padding:8px 12px;font-size:10px}
 .brand{font-weight:900;letter-spacing:.14em;font-size:clamp(16px,3vw,22px)}.brand span{color:var(--cyan)}
 .tag{font-size:10px;color:var(--muted);letter-spacing:.18em}
 .hud{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
@@ -39,7 +40,7 @@ footer{display:flex;justify-content:space-between;color:#60728f;font-size:9px;le
 </style>
 </head>
 <body><div id="app">
-<header><div><div class="brand">HABIT<span>.exe</span></div><div class="tag">IT LEARNS YOU.</div></div><div class="tag">OFFLINE SURVIVAL // BUILD 0.1</div></header>
+<header><div><div class="brand">HABIT<span>.exe</span></div><div class="tag">IT LEARNS YOU.</div></div><div style="display:flex;align-items:center;gap:10px"><div class="tag">OFFLINE SURVIVAL // BUILD 0.1</div><button class="secondary" id="pause" type="button">PAUSE</button></div></header>
 <section class="hud">
 <div class="stat"><small>CORE</small><b id="hp">100</b></div><div class="stat"><small>WAVE</small><b id="wave">01</b></div><div class="stat"><small>SCORE</small><b id="score">0000</b></div><div class="stat"><small>ADAPTATION</small><b id="adapt">0%</b></div><div class="stat"><small>HUNTER</small><b id="bossHp">100%</b></div>
 </section>
@@ -53,7 +54,7 @@ footer{display:flex;justify-content:space-between;color:#60728f;font-size:9px;le
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),overlay=document.getElementById('overlay');
 const $=id=>document.getElementById(id);
-let W=800,H=500,dpr=1,raf=0,last=0,active=false,over=false;
+let W=800,H=500,dpr=1,raf=0,last=0,active=false,paused=false,over=false;
 let player,boss,shots=[],enemyShots=[],particles=[],score=0,wave=1,tick=0,spawn=0,fireCooldown=0;
 const keys={up:false,down:false,left:false,right:false,fire:false};
 const habits={up:0,down:0,left:0,right:0,fire:0};
@@ -131,12 +132,15 @@ function draw(){
  for(const p of particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
  // tiny habit readout
  ctx.fillStyle='#8294b3';ctx.font='9px system-ui';ctx.fillText('PATTERN: '+(dominant==='none'?'NONE':dominant.toUpperCase()+'  '+Math.round(adapt*100)+'%'),12,H-12);
+ if(paused){ctx.fillStyle='#050914bb';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#67e8f9';ctx.font='900 28px system-ui';ctx.fillText('PAUSED',W/2,H/2);ctx.fillStyle='#aebbd1';ctx.font='11px system-ui';ctx.fillText('TAP RESUME OR PRESS P',W/2,H/2+24);ctx.textAlign='left';}
 }
-function loop(now){if(!active)return;const dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);draw();if(active)raf=requestAnimationFrame(loop);}
-function start(){cancelAnimationFrame(raf);clearInputs();resize();reset();overlay.style.display='none';active=true;last=performance.now();say('SURVIVE. AND STOP BEING PREDICTABLE.');raf=requestAnimationFrame(loop);}
-function endGame(){active=false;over=true;draw();overlay.style.display='flex';overlay.innerHTML='<div class="panel"><div class="kicker">SESSION TERMINATED</div><h1>IT KNOWS<br><span>YOU.</span></h1><p>Final score: <b>'+score+'</b> · Wave reached: <b>'+wave+'</b><br>The hunter adapted to your habits. Change your pattern and try again.</p><div class="actions"><button id="again">RUN IT BACK</button></div></div>';$('again').addEventListener('click',start);}
+function loop(now){if(!active||paused)return;const dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);draw();if(active)raf=requestAnimationFrame(loop);}
+function start(){cancelAnimationFrame(raf);clearInputs();resize();reset();paused=false;$('pause').style.display='inline-block';$('pause').textContent='PAUSE';overlay.style.display='none';active=true;last=performance.now();say('SURVIVE. AND STOP BEING PREDICTABLE.');raf=requestAnimationFrame(loop);}
+function endGame(){active=false;paused=false;$('pause').style.display='none';over=true;draw();overlay.style.display='flex';overlay.innerHTML='<div class="panel"><div class="kicker">SESSION TERMINATED</div><h1>IT KNOWS<br><span>YOU.</span></h1><p>Final score: <b>'+score+'</b> · Wave reached: <b>'+wave+'</b><br>The hunter adapted to your habits. Change your pattern and try again.</p><div class="actions"><button id="again">RUN IT BACK</button></div></div>';$('again').addEventListener('click',start);}
 $('start').addEventListener('click',start);
-window.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'fire'};const k=map[e.key]||map[e.key.toLowerCase()];if(k){if(!keys[k]&&k!=='fire')habits[k]+=.06;keys[k]=true;if(k==='fire'&&active)shoot();e.preventDefault();}});
+function togglePause(){if(!active)return;paused=!paused;clearInputs();if(paused){cancelAnimationFrame(raf);$('pause').textContent='RESUME';say('PAUSED // TAKE A BREATH');draw();}else{$('pause').textContent='PAUSE';last=performance.now();raf=requestAnimationFrame(loop);}}
+$('pause').addEventListener('click',togglePause);
+window.addEventListener('keydown',e=>{if((e.key==='p'||e.key==='P')&&active){togglePause();e.preventDefault();return;}const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'fire'};const k=map[e.key]||map[e.key.toLowerCase()];if(k){if(!keys[k]&&k!=='fire')habits[k]+=.06;keys[k]=true;if(k==='fire'&&active)shoot();e.preventDefault();}});
 window.addEventListener('keyup',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'fire'};const k=map[e.key]||map[e.key.toLowerCase()];if(k)keys[k]=false;});
 function bindHold(button,key){
  let pointer=null;
@@ -151,8 +155,8 @@ bindHold($('fire'),'fire');
 function clearInputs(){for(const k in keys)keys[k]=false;}
 window.addEventListener('blur',clearInputs);
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){clearInputs();if(active){cancelAnimationFrame(raf);}}
- else if(active){last=performance.now();raf=requestAnimationFrame(loop);}
+ if(document.hidden){clearInputs();if(active&&!paused){cancelAnimationFrame(raf);}}
+ else if(active&&!paused){last=performance.now();raf=requestAnimationFrame(loop);}
 });
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 draw();

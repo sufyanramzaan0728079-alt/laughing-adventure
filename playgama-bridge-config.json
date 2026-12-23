@@ -1,9 +1,13 @@
 {
+  "$schema": "https://bridge.playgama.com/v2/stable/schema.json",
   "advertisement": {
     "minimumDelayBetweenInterstitial": 60,
     "interstitial": {
+      "preloadOnStart": true,
       "placements": [
-        { "id": "game_over" }
+        {
+          "id": "game_over"
+        }
       ]
     }
   }

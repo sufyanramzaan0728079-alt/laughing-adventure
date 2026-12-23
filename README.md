@@ -22,7 +22,7 @@ Open `index.html` in a modern browser. For install/offline caching, serve the fo
 - Fire: Space or FIRE button.
 
 ## Status
-Prototype build 0.1. This is not yet monetized, submitted to Playgama, or verified across a range of physical devices. Ads and analytics are intentionally excluded from this offline prototype.
+Prototype build 0.2. This is not yet monetized, submitted to Playgama, or verified across a range of physical devices. Ads and analytics are intentionally excluded from this offline prototype.
 
 
 ## Playgama build

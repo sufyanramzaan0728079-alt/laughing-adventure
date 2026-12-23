@@ -23,3 +23,8 @@ Open `index.html` in a modern browser. For install/offline caching, serve the fo
 
 ## Status
 Prototype build 0.1. This is not yet monetized, submitted to Playgama, or verified across a range of physical devices. Ads and analytics are intentionally excluded from this offline prototype.
+
+
+## Playgama build
+
+This HTML5 build integrates Playgama Bridge from its official stable CDN and includes `playgama-bridge-config.json` beside `index.html`. Player best score and sound preference use Bridge Storage when available. The standalone fallback remains playable when the Bridge SDK is unavailable. The game is still a small single-player prototype; Playgama QA and moderation are required before catalog publication.

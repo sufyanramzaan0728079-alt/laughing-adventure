@@ -1,0 +1,28 @@
+name: Package HABIT.exe for Playgama
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'game.js'
+      - 'playgama-bridge-config.json'
+      - 'manifest.json'
+      - 'icon.svg'
+      - 'sw.js'
+      - '.github/workflows/package-playgama.yml'
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create flat Playgama archive
+        run: |
+          mkdir -p dist
+          zip -j dist/HABIT-exe-Playgama.zip index.html game.js playgama-bridge-config.json manifest.json icon.svg sw.js
+          unzip -l dist/HABIT-exe-Playgama.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HABIT-exe-Playgama
+          path: dist/HABIT-exe-Playgama.zip
+          retention-days: 30

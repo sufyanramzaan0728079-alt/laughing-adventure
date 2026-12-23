@@ -140,11 +140,11 @@ function endGame(){active=false;paused=false;$('pause').style.display='none';ove
 $('start').addEventListener('click',start);
 function togglePause(){if(!active)return;paused=!paused;clearInputs();if(paused){cancelAnimationFrame(raf);$('pause').textContent='RESUME';say('PAUSED // TAKE A BREATH');draw();}else{$('pause').textContent='PAUSE';last=performance.now();raf=requestAnimationFrame(loop);}}
 $('pause').addEventListener('click',togglePause);
-window.addEventListener('keydown',e=>{if((e.key==='p'||e.key==='P')&&active){togglePause();e.preventDefault();return;}const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'fire'};const k=map[e.key]||map[e.key.toLowerCase()];if(k){if(!keys[k]&&k!=='fire')habits[k]+=.06;keys[k]=true;if(k==='fire'&&active)shoot();e.preventDefault();}});
+window.addEventListener('keydown',e=>{if((e.key==='p'||e.key==='P')&&active){if(!e.repeat)togglePause();e.preventDefault();return;}if(!active||paused)return;const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'fire'};const k=map[e.key]||map[e.key.toLowerCase()];if(k){if(!keys[k]&&k!=='fire')habits[k]+=.06;keys[k]=true;if(k==='fire'&&active)shoot();e.preventDefault();}});
 window.addEventListener('keyup',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'fire'};const k=map[e.key]||map[e.key.toLowerCase()];if(k)keys[k]=false;});
 function bindHold(button,key){
  let pointer=null;
- button.addEventListener('pointerdown',e=>{e.preventDefault();pointer=e.pointerId;if(!keys[key]&&key!=='fire')habits[key]+=.06;keys[key]=true;if(key==='fire'&&active)shoot();try{button.setPointerCapture(pointer)}catch(_){}});
+ button.addEventListener('pointerdown',e=>{e.preventDefault();if(!active||paused)return;pointer=e.pointerId;if(!keys[key]&&key!=='fire')habits[key]+=.06;keys[key]=true;if(key==='fire'&&active)shoot();try{button.setPointerCapture(pointer)}catch(_){}});
  const release=e=>{if(pointer===null||e.pointerId===pointer){keys[key]=false;pointer=null;}};
  button.addEventListener('pointerup',release);
  button.addEventListener('pointercancel',release);

@@ -1,1 +1,23 @@
-# laughing-adventure
+# HABIT.exe
+
+**It learns you.**
+
+HABIT.exe is an offline-first, single-player survival arcade prototype. The hunter observes repeated movement directions and begins firing counter-patterns toward the player's habitual escape route. Players can deliberately change rhythm or bait the hunter into learning a false pattern.
+
+## Prototype features
+- Responsive canvas arena for mobile and desktop.
+- Keyboard controls (WASD / arrow keys) and on-screen touch controls.
+- Adaptive hunter that tracks repeated movement and changes its attack pattern.
+- Waves, health, score, hit feedback and restart loop.
+- No runtime libraries or external assets.
+- Service worker caches the game shell for repeat offline play after the first successful load.
+
+## Run
+Open `index.html` in a modern browser. For install/offline caching, serve the folder over HTTPS or localhost so the service worker can register.
+
+## Controls
+- Move: WASD / arrow keys or on-screen directional pad.
+- Fire: Space or FIRE button.
+
+## Status
+Prototype build 0.1. This is not yet monetized, submitted to Playgama, or verified across a range of physical devices. Ads and analytics are intentionally excluded from this offline prototype.

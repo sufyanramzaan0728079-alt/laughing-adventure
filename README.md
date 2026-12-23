@@ -11,7 +11,7 @@ HABIT.exe is an offline-first, single-player survival arcade prototype. The hunt
 - Waves, health, score, hit feedback, readable boss wind-up telegraphs and restart loop.
 - Pointer-captured mobile controls, focus-safe input clearing and pause/resume when the browser tab is hidden.
 - Installable app manifest with a custom icon.
-- No runtime libraries or external assets.
+- No external art assets or gameplay libraries; Playgama Bridge is loaded from its official SDK CDN for platform integration.
 - Service worker caches the game shell for repeat offline play after the first successful load.
 
 ## Run
@@ -27,4 +27,4 @@ Prototype build 0.1. This is not yet monetized, submitted to Playgama, or verifi
 
 ## Playgama build
 
-This HTML5 build integrates Playgama Bridge from its official stable CDN and includes `playgama-bridge-config.json` beside `index.html`. Player best score and sound preference use Bridge Storage when available. The standalone fallback remains playable when the Bridge SDK is unavailable. The game is still a small single-player prototype; Playgama QA and moderation are required before catalog publication.
+This HTML5 build integrates Playgama Bridge from its official stable CDN and includes `playgama-bridge-config.json` beside `index.html`. Player best score and sound preference use Bridge Storage; there is no browser-local persistence. The standalone fallback remains playable when the Bridge SDK is unavailable. The game is a small single-player prototype; Playgama QA and moderation are required before catalog publication.

@@ -5,13 +5,17 @@
     "interstitial": {
       "preloadOnStart": true,
       "placements": [
-        { "id": "game_over" }
+        {
+          "id": "game_over"
+        }
       ]
     },
     "rewarded": {
-      "preloadOnStart": "start_bonus",
+      "preloadOnStart": true,
       "placements": [
-        { "id": "start_bonus" }
+        {
+          "id": "start_bonus"
+        }
       ]
     }
   }

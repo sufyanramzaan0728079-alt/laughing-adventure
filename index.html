@@ -35,6 +35,7 @@ button.secondary{background:#1a2740;color:#dce8ff;border:1px solid #344a70}
 footer{display:flex;justify-content:space-between;color:#60728f;font-size:9px;letter-spacing:.12em}
 @media(min-width:700px){#app{padding:18px}.controls{max-width:560px;width:100%;margin:auto}.pad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,44px)}}
 @media(max-height:600px){#app{gap:6px;padding:7px}.hud .stat{padding:5px 8px}.controls{transform:scale(.88);transform-origin:center top}.panel{padding:14px}.panel p{margin:7px 0}}
+@media(max-width:420px){#app{padding:8px;gap:7px}.hud{gap:4px}.stat{padding:6px 4px}.stat small{font-size:7px;letter-spacing:.04em;white-space:nowrap}.stat b{font-size:14px}header>.tag{display:none}footer span:last-child{display:none}.panel{padding:16px}.panel p{font-size:12px}}
 </style>
 </head>
 <body><div id="app">
@@ -132,7 +133,7 @@ function draw(){
  ctx.fillStyle='#8294b3';ctx.font='9px system-ui';ctx.fillText('PATTERN: '+(dominant==='none'?'NONE':dominant.toUpperCase()+'  '+Math.round(adapt*100)+'%'),12,H-12);
 }
 function loop(now){if(!active)return;const dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);draw();if(active)raf=requestAnimationFrame(loop);}
-function start(){cancelAnimationFrame(raf);resize();reset();overlay.style.display='none';active=true;last=performance.now();say('SURVIVE. AND STOP BEING PREDICTABLE.');raf=requestAnimationFrame(loop);}
+function start(){cancelAnimationFrame(raf);clearInputs();resize();reset();overlay.style.display='none';active=true;last=performance.now();say('SURVIVE. AND STOP BEING PREDICTABLE.');raf=requestAnimationFrame(loop);}
 function endGame(){active=false;over=true;draw();overlay.style.display='flex';overlay.innerHTML='<div class="panel"><div class="kicker">SESSION TERMINATED</div><h1>IT KNOWS<br><span>YOU.</span></h1><p>Final score: <b>'+score+'</b> · Wave reached: <b>'+wave+'</b><br>The hunter adapted to your habits. Change your pattern and try again.</p><div class="actions"><button id="again">RUN IT BACK</button></div></div>';$('again').addEventListener('click',start);}
 $('start').addEventListener('click',start);
 window.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'fire'};const k=map[e.key]||map[e.key.toLowerCase()];if(k){keys[k]=true;if(k==='fire'&&active)shoot();e.preventDefault();}});
